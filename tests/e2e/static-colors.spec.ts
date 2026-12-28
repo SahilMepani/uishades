@@ -1,5 +1,5 @@
 /** Popular colors are static files; everything else still works on demand. */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 

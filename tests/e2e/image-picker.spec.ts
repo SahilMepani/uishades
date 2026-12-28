@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 // Coverage for the /image-color-picker sample images: the empty state offers a
 // one-click demo for each source type, and clicking one runs it through the same
