@@ -33,6 +33,14 @@ Each surface below is additive and independently verifiable (see [Verification](
   (`src/lib/markdown/color-page.ts`, `src/lib/color/page-data.ts`). Same data as the
   HTML and the JSON API, in the token-cheap form an LLM prefers. HTML stays the default
   for browsers (`Accept: text/html`).
+- **Rewrite rule for static color pages** — popular `/[hex]` pages are static
+  files, so the Worker can't negotiate for them. A Cloudflare **URL Rewrite Rule**
+  (Rules → Transform Rules, free) does it instead:
+  - When: `any(http.request.headers["accept"][*] contains "text/markdown") and len(http.request.uri.path) eq 7 and http.request.uri.path ne "/colors"`
+  - Rewrite path to (dynamic): `concat("/md", http.request.uri.path, ".md")`
+
+  Without the rule, those pages return HTML to agents; `/md/<hex>.md` works
+  either way.
 - **`/.well-known/api-catalog`** — RFC 9727 linkset (`public/.well-known/api-catalog`)
   that points agents at the OpenAPI description (`/openapi.json`), the human/LLM service
   doc (`/llms.txt`), the MCP server-card (`/.well-known/mcp/server-card.json`), and

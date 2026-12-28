@@ -1,0 +1,113 @@
+---
+/**
+ * HexPage - the complete `/[hex]` document, shared by two routes:
+ *   - `pages/popular-hex/[hex].astro` prerenders it for POPULAR_HEXES (static,
+ *     so those pages never run the Worker), and
+ *   - `pages/[hex].astro` renders it on demand for every other hex.
+ */
+import { DATE_PUBLISHED, DATE_MODIFIED } from '../lib/site-meta';
+import ColorToolLayout from '../layouts/ColorToolLayout.astro';
+import { findByHex } from '../lib/data/named-colors';
+import { colorOgImages, DEFAULT_OG_ALT } from '../lib/og-images';
+import { safeJsonForScript } from '../lib/safe-json';
+import type { Hex } from '../lib/color/types';
+import type { InitialPrefs } from '../lib/url-prefs';
+
+interface Props {
+  canonical: Hex;
+  prefs: InitialPrefs;
+}
+
+const { canonical, prefs } = Astro.props;
+
+// --- derive everything we need for the page ------------------------------
+const named = findByHex(canonical);
+
+const hexLabel = canonical.toUpperCase();
+const TITLE = named
+  ? `Hex Color ${hexLabel} Tints & Shades · ${named.name} | UI Shades`
+  : `Hex Color ${hexLabel} Tints & Shades | UI Shades`;
+
+const DESCRIPTION = named
+  ? `${hexLabel}, also known as ${named.name}. Browse tints and shades, with Tailwind-ready exports. Free.`
+  : `Tints and shades of ${hexLabel}. OKLCH ramp, 11-stop Tailwind scale, copy-ready exports.`;
+
+const og = colorOgImages(canonical);
+const ogImage = og.landscape;
+const ogImagePin = og.pin;
+const ogImageAlt = og.isDefault
+  ? DEFAULT_OG_ALT
+  : `Tints and shades of ${hexLabel}${named ? ` (${named.name})` : ''}`;
+const canonicalUrl = `https://UIshades.com/${canonical.slice(1)}`;
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://UIshades.com/',
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: hexLabel,
+      item: canonicalUrl,
+    },
+  ],
+};
+
+const hexPageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  '@id': `${canonicalUrl}#page`,
+  headline: named
+    ? `Hex Color ${hexLabel} (${named.name}) - Tints & Shades`
+    : `Hex Color ${hexLabel} - Tints & Shades`,
+  name: named?.name ?? `Hex color ${hexLabel}`,
+  description: DESCRIPTION,
+  datePublished: DATE_PUBLISHED,
+  dateModified: DATE_MODIFIED,
+  url: canonicalUrl,
+  identifier: hexLabel,
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  isPartOf: { '@id': 'https://UIshades.com/#website' },
+  publisher: { '@id': 'https://UIshades.com/#org' },
+  image: {
+    '@type': 'ImageObject',
+    url: ogImage,
+    width: 1200,
+    height: 630,
+    caption: ogImageAlt,
+  },
+  about: {
+    '@type': 'Thing',
+    name: named?.name ?? hexLabel,
+    identifier: hexLabel,
+  },
+};
+
+const h1Text = `Tints & shades of ${hexLabel}${named ? ` · ${named.name}` : ''}`;
+---
+
+<ColorToolLayout
+  title={TITLE}
+  description={DESCRIPTION}
+  canonical={canonicalUrl}
+  ogType="article"
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+  ogImagePin={ogImagePin}
+  initialHex={canonical}
+  prefs={prefs}
+  h1={h1Text}
+  footerHex={canonical.slice(1)}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={safeJsonForScript(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={safeJsonForScript(hexPageJsonLd)} />
+  </Fragment>
+</ColorToolLayout>

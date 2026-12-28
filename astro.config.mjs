@@ -4,6 +4,7 @@ import react from '@astrojs/react';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import staticColors from './scripts/static-colors.mjs';
 // Wave 2b (astro-routing) modification: surface the SSR-only `/[hex]` routes
 // to crawlers via the sitemap. `@astrojs/sitemap` would otherwise only emit
 // pre-rendered URLs (home + ~209 named-color pages), so without this Google
@@ -64,11 +65,13 @@ export default defineConfig({
       // Exclude the dev-only host page (`/dev/tool/`) from search engines.
       // It carries `<meta name="robots" content="noindex,nofollow">` already
       // but the sitemap is a stronger discovery signal we should not send.
-      filter: (page) => !page.includes('/dev/'),
+      // `/popular-hex/` is only a build staging path (see static-colors.mjs).
+      filter: (page) => !page.includes('/dev/') && !page.includes('/popular-hex/'),
       // 2131 popular hex URLs + 209 named-color URLs + home fits comfortably
       // under the 5000-URL split threshold without a sitemap-index roll.
       entryLimit: 5000,
     }),
+    staticColors(),
   ],
   vite: {
     plugins: [tailwindcss()],
