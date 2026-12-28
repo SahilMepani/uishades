@@ -8,9 +8,9 @@
  *   1. moves `popular-hex/<hex>.html` to `<hex>.html` (the real URL) and
  *      `popular-hex/<hex>.md` to `md/<hex>.md`;
  *   2. draws the share images into `og/` and `og/pin/`;
- *   3. fails the build if the file count nears the Workers Free asset limit.
+ *   3. fails the build if any color page is incomplete, or if the file count nears the Workers Free asset limit.
  */
-import { mkdir, readdir, rename, rmdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rmdir, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +35,14 @@ export default function staticColors() {
         await mkdir(join(out, 'md'), { recursive: true });
         const pages = await readdir(from);
         for (const file of pages) {
+          // An error page can be written in place of a color without failing the build.
+          const [hex, ext] = file.split('.');
+          const heading = `#${hex.toUpperCase()}`;
+          const text = await readFile(join(from, file), 'utf8');
+          const complete = ext === 'md' || text.includes('</html>');
+          if (!complete || !text.includes(heading)) {
+            throw new Error(`Prerendered ${file} is not a complete color page.`);
+          }
           await rename(join(from, file), join(out, file.endsWith('.md') ? 'md' : '', file));
         }
         await rmdir(from);

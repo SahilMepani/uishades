@@ -31,7 +31,9 @@ export default defineConfig({
   // a wrangler.toml entry. Access bindings/secrets at runtime via
   // `import { env } from 'cloudflare:workers'` (Astro 6 removed
   // `Astro.locals.runtime.env`).
-  adapter: cloudflare({ platformProxy: { enabled: true } }),
+  // Prerender in Node, not the default local workerd server: with 2,000+ pages
+  // its requests sometimes fail, and the error page is written as the page.
+  adapter: cloudflare({ platformProxy: { enabled: true }, prerenderEnvironment: 'node' }),
   // Canonical URLs carry no trailing slash (mirrors 0to255: /[hex],
   // /colors/[name]). `format: 'file'` emits `colors/coral.html` instead of
   // `colors/coral/index.html`, so Cloudflare Pages serves the bare URL at 200
