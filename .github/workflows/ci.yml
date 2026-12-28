@@ -8,7 +8,8 @@ on:
 jobs:
   test:
     name: Build, unit, and E2E tests
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.60 has no browsers for ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
