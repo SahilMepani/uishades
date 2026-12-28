@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 /**
  * Tool UI smoke tests.
@@ -142,7 +142,7 @@ test.describe('shade tool — smoke', () => {
     // refactor); the word "source" lives in the row's aria-label, so assert on
     // that rather than on visible text.
     const sourceRow = page.locator('[data-shade-row="true"][data-hex="#4040ff"]');
-    await expect(sourceRow).toHaveAttribute('aria-label', /source/i);
+    await expect(sourceRow).toHaveAttribute('aria-label', /pinned base/i);
 
     // Click a different row.
     const target = page.locator('[data-shade-row="true"]').nth(2);
@@ -163,7 +163,7 @@ test.describe('shade tool — smoke', () => {
     // The source is untouched: the Source marker stays on #4040ff (its
     // aria-label still reads as the pinned source) and the URL hasn't navigated
     // away from /4040ff.
-    await expect(sourceRow).toHaveAttribute('aria-label', /source/i);
+    await expect(sourceRow).toHaveAttribute('aria-label', /pinned base/i);
     expect(new URL(page.url()).pathname).toBe('/4040ff');
   });
 
@@ -230,7 +230,7 @@ test.describe('shade tool — smoke', () => {
     // identity lives in the row's aria-label).
     const anchorRow = page.locator('[data-shade-row="true"][data-hex="#4040ff"]');
     await expect(anchorRow).toHaveCount(1);
-    await expect(anchorRow).toHaveAttribute('aria-label', /source/i);
+    await expect(anchorRow).toHaveAttribute('aria-label', /pinned base/i);
   });
 
   test('export dropdown switches to Tailwind v3 and renders the config snippet', async ({

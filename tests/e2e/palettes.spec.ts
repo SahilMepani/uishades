@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 /**
  * Public-surface smoke tests for the palettes feature (Explore gallery, public

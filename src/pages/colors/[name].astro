@@ -17,6 +17,7 @@ import ShadeTool from '../../components/ShadeTool';
 import { NAMED_COLORS, findBySlug } from '../../lib/data/named-colors';
 import { toOklch, oklchToHex } from '../../lib/color/parse';
 import { readInitialPrefs } from '../../lib/url-prefs';
+import { colorOgImages } from '../../lib/og-images';
 import { safeJsonForScript } from '../../lib/safe-json';
 import type { Hex, OKLCH } from '../../lib/color/types';
 
@@ -81,8 +82,7 @@ function buildDescription(blurb: string): string {
 const DESCRIPTION = buildDescription(color.blurb);
 
 const canonicalUrl = `https://UIshades.com/colors/${color.slug}`;
-const ogImage = `https://UIshades.com/og/${color.hex.slice(1)}.png`;
-const ogImagePin = `https://UIshades.com/og/pin/${color.hex.slice(1)}.png`;
+const { landscape: ogImage, pin: ogImagePin } = colorOgImages(color.hex);
 
 const plainBlurb = color.blurb.replace(/`([^`]+)`/g, '$1');
 

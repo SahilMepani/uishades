@@ -1,0 +1,24 @@
+---
+/**
+ * Build-time twin of `/[hex]` for POPULAR_HEXES.
+ *
+ * Astro can't prerender some params of an on-demand route, so these pages are
+ * built under `/popular-hex/` and `scripts/static-colors.mjs` moves the files
+ * to `/<hex>.html` when the build finishes. Cloudflare serves a matching static
+ * file before the Worker, so these URLs cost no CPU and no Worker requests.
+ *
+ * Search params don't exist at build time: `?view=`/`?fmt=`/`?copy=` are
+ * applied by ShadeTool on hydration, exactly as on `/colors/[name]`.
+ */
+import HexPage from '../../components/HexPage.astro';
+import { POPULAR_HEXES } from '../../lib/data/popular-hexes';
+import type { Hex } from '../../lib/color/types';
+
+export function getStaticPaths() {
+  return POPULAR_HEXES.map((hex) => ({ params: { hex: hex.slice(1) }, props: { hex } }));
+}
+
+const { hex } = Astro.props as { hex: Hex };
+---
+
+<HexPage canonical={hex} prefs={{}} />
